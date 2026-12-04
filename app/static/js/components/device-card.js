@@ -634,6 +634,11 @@ class DeviceCard extends HTMLElement {
     if (result.code === 'no_signal') {
       const checkedAt = this._lastChecked || new Date().toISOString();
       this._showPanelPlaceholder('no_signal', 'No signal', '');
+      // The device answered; only HDMI is missing. The preview link still
+      // opens base_url. _showPanelPlaceholder deactivates every placeholder.
+      if (deviceLaunchHref(this._device)) {
+        activateScreenshotLink(this._elements.link);
+      }
       setPreviewStatus(
         this._elements.connectedStatus,
         checkedStatusCopy('No signal', checkedAt),
