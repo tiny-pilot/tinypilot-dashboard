@@ -267,3 +267,9 @@ def test_screenshot_click_opens_device_webui():
     activate = source.split('function activateScreenshotLink', 1)[1]
     activate = activate.split('function ', 1)[0]
     assert 'link.href' not in activate
+    no_signal = source.split("result.code === 'no_signal'", 1)[1]
+    no_signal = no_signal.split('if (result.error', 1)[0]
+    assert 'activateScreenshotLink' in no_signal
+    offline = source.split("this._showPanelPlaceholder('offline'", 1)[1]
+    offline = offline.split('async refreshScreenshot', 1)[0]
+    assert 'activateScreenshotLink' not in offline
