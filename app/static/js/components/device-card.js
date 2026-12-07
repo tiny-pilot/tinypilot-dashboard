@@ -709,7 +709,10 @@ class DeviceCard extends HTMLElement {
     }
     const id = this._device.id;
     const { summaryOutput, metricsOutput } = this._elements;
-    const snapshot = await window.dashboardApi.getJson(`/api/devices/${id}/device/snapshot`);
+    const snapshot = await window.dashboardApi.getJson(
+      `/api/devices/${id}/device/snapshot`,
+      { offlineError: 'Could not reach this TinyPilot.' },
+    );
     const online = Boolean(snapshot.collapsed?.online);
     this._online = snapshot.error ? false : online;
     this._lastChecked = snapshot.collapsed?.last_checked || '';

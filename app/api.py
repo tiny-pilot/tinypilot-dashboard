@@ -75,7 +75,7 @@ def _client_with_api_key(device_id: int):
                 {
                     'error': (
                         'api key not configured; add the device again with an '
-                        'API key from System → Automation'
+                        'API key from System → API Keys'
                     )
                 }
             ),
@@ -562,7 +562,7 @@ def get_device_snapshot(device_id: int):
             {
                 'error': (
                     'api key not configured; add the device again with an '
-                    'API key from System → Automation'
+                    'API key from System → API Keys'
                 )
             }
         ), 400
