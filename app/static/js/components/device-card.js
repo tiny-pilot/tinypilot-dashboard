@@ -711,7 +711,6 @@ class DeviceCard extends HTMLElement {
     const { summaryOutput, metricsOutput } = this._elements;
     const snapshot = await window.dashboardApi.getJson(
       `/api/devices/${id}/device/snapshot`,
-      { offlineError: 'Could not reach this TinyPilot.' },
     );
     const online = Boolean(snapshot.collapsed?.online);
     this._online = snapshot.error ? false : online;
