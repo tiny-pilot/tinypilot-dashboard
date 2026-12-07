@@ -102,7 +102,7 @@ class DashboardApp extends HTMLElement {
             <h2 id="replace-api-key-heading">${REPLACE_API_KEY_MODAL_LABEL}</h2>
             <button type="button" class="modal-close" id="replace-api-key-modal-close" aria-label="Close">&times;</button>
           </header>
-          <p class="subtitle">Create a key on the device under System → Automation,<br>then paste it here.</p>
+          <p class="subtitle">Create a key on the device under System → API Keys,<br>then paste it here.</p>
           <form id="replace-api-key-form" class="form-grid">
             <label>
               New API key

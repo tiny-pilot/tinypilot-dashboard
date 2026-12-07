@@ -42,14 +42,14 @@ def test_replace_api_key_uses_in_page_modal_without_danger():
     assert '_openReplaceApiKeyModal' in app
     assert '_bindReplaceApiKeyForm' in app
     assert 'REPLACE_API_KEY_MODAL_LABEL' in app
-    assert 'System → Automation' in app
+    assert 'System → API Keys' in app
     modal = app.split('id="replace-api-key-modal"', 1)[1]
     modal = modal.split('id="update-device-modal"', 1)[0]
     assert 'button-danger-quiet' not in modal
     assert 'type="password"' in modal
     assert '>Save</button>' in modal
     assert '>Cancel</button>' in modal
-    assert 'Create a key on the device under System → Automation,<br>then paste it here.' in modal
+    assert 'Create a key on the device under System → API Keys,<br>then paste it here.' in modal
     card = CARD.read_text(encoding='utf-8')
     assert 'data-action="replace-api-key"' in card
     assert 'replace-api-key-details' not in card
@@ -189,10 +189,12 @@ def test_tinypilot_snapshot_health_line_and_software_row():
     assert 'Refresh device info' in source
     assert 'Refresh device snapshot' not in source
     assert 'collapsed?.online' in refresh
+    assert "offlineError: 'Could not reach this TinyPilot.'" in refresh
     assert 'last_management_error' not in view
     api = (ROOT / 'app/static/js/api.js').read_text(encoding='utf-8')
     assert 'AbortSignal.timeout' in api
-    assert "error: 'Could not reach the dashboard.'" in api
+    assert "offlineError || 'Could not reach the dashboard.'" in api
+    assert "error: 'Could not reach this TinyPilot.'" in api
     app = (ROOT / 'app/static/js/dashboard-app.js').read_text(encoding='utf-8')
     assert 'Promise.allSettled' in app
     assert 'payload.error || !Array.isArray(payload.devices)' in app

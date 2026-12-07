@@ -9,7 +9,7 @@ function httpErrorMessage(data, response) {
   return fallback || 'request failed';
 }
 
-async function fetchJson(path, { method = 'GET', body } = {}) {
+async function fetchJson(path, { method = 'GET', body, offlineError } = {}) {
   const init = {
     method,
     credentials: 'same-origin',
@@ -28,7 +28,7 @@ async function fetchJson(path, { method = 'GET', body } = {}) {
     }
     return data;
   } catch {
-    return { error: 'Could not reach the dashboard.' };
+    return { error: offlineError || 'Could not reach the dashboard.' };
   }
 }
 
@@ -36,8 +36,8 @@ async function postJson(path, payload = {}) {
   return fetchJson(path, { method: 'POST', body: payload });
 }
 
-async function getJson(path) {
-  return fetchJson(path);
+async function getJson(path, options = {}) {
+  return fetchJson(path, options);
 }
 
 async function putJson(path, body = {}) {
@@ -71,7 +71,7 @@ async function postScreenshot(path) {
     const blob = await response.blob();
     return { blob, capturedAt, cacheCopy };
   } catch {
-    return { error: 'Could not reach the dashboard.' };
+    return { error: 'Could not reach this TinyPilot.' };
   }
 }
 
