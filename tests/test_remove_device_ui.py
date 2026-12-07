@@ -189,12 +189,14 @@ def test_tinypilot_snapshot_health_line_and_software_row():
     assert 'Refresh device info' in source
     assert 'Refresh device snapshot' not in source
     assert 'collapsed?.online' in refresh
-    assert "offlineError: 'Could not reach this TinyPilot.'" in refresh
+    assert 'offlineError' not in refresh
     assert 'last_management_error' not in view
     api = (ROOT / 'app/static/js/api.js').read_text(encoding='utf-8')
     assert 'AbortSignal.timeout' in api
-    assert "offlineError || 'Could not reach the dashboard.'" in api
-    assert "error: 'Could not reach this TinyPilot.'" in api
+    assert 'offlineError' not in api
+    screenshot = api.split('async function postScreenshot', 1)[1]
+    assert "error: 'Could not reach the dashboard.'" in screenshot
+    assert "error: 'Could not reach this TinyPilot.'" not in screenshot
     app = (ROOT / 'app/static/js/dashboard-app.js').read_text(encoding='utf-8')
     assert 'Promise.allSettled' in app
     assert 'payload.error || !Array.isArray(payload.devices)' in app
