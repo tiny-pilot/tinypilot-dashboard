@@ -5,9 +5,9 @@ self-hosted view. See screen previews, check device status, and open
 the device you need without visiting each TinyPilot separately.
 
 Dashboard is free and runs in Docker on infrastructure you control. It
-does not send device data to TinyPilot. Prefer not to host it yourself?
-[TinyPilot Cloud](https://tinypilot.cloud) is hosted and managed by
-TinyPilot, with a 30-day free trial.
+does not send device data to TinyPilot.
+[TinyPilot Cloud](https://tinypilot.cloud) is a fully-managed service
+and has an available 30-day free trial.
 
 ## What it shows
 
@@ -35,10 +35,8 @@ TinyPilot, with a 30-day free trial.
   [Tailscale](https://tailscale.com/).
   [ZeroTier](https://www.zerotier.com/),
   [NetBird](https://netbird.io/), and other private networks work the
-  same way: join the dashboard and the TinyPilots to one network, then
-  use the URL that network gives each device. TinyPilot's note on
-  remote access lists those options, plus remote.it:
-  [How can I access my TinyPilot device over the Internet?](https://docs.tinypilotkvm.com/article/17-how-can-i-access-my-tinypilot-device-over-the-internet)
+  same way: join the dashboard and the TinyPilot devices to one
+  network, then use the URL that network gives each device.
 
 ## Install on your computer
 
@@ -49,7 +47,7 @@ when the computer is on Tailscale with the devices.
 Docker Desktop on macOS and Windows runs the container in a virtual
 machine. That virtual machine is not on your Tailscale network, even
 when the computer itself is. From Docker Desktop, use a LAN address
-the container can reach, or use the DigitalOcean install below.
+the container can reach.
 
 1. Install Docker and start it. On macOS and Windows, open Docker
    Desktop and wait until it says Docker is running.
@@ -90,8 +88,8 @@ docker compose up --detach --build
 ## Install on a DigitalOcean VM
 
 Use this when you want the dashboard running when your laptop is off.
-The VM is not on your LAN. You connect it to your TinyPilots. The
-steps below use Tailscale.
+The VM is not on your LAN. You connect it to your TinyPilot devices.
+The steps below use Tailscale.
 
 Use the current Ubuntu LTS. A 1 GB droplet is the minimum. The first
 boot builds a Docker image.
@@ -119,8 +117,9 @@ The dashboard cannot reach it.
 1. Create an auth key. Follow Tailscale's
    [Auth keys](https://tailscale.com/kb/1085/auth-keys).
    A reusable key is fine. You will paste it into the VM setup script
-   only. The TinyPilots and the laptop sign in through Tailscale's
-   normal login, not this key. You revoke the key after the VM joins.
+   only. The TinyPilot devices and the laptop sign in through
+   Tailscale's normal login, not this key. You revoke the key after
+   the VM joins.
 
 ### Add Tailscale to each TinyPilot
 
@@ -191,7 +190,7 @@ The setup script also enables Tailscale SSH.
 ### Add Tailscale to your laptop
 
 1. Install Tailscale from [Tailscale's download page](https://tailscale.com/download).
-1. Log in to the same account as the TinyPilots and the VM.
+1. Log in to the same account as the TinyPilot devices and the VM.
 1. Open the dashboard address from the previous section. Then
    [add a device](#add-a-device).
 
@@ -212,17 +211,18 @@ Leave that terminal open, and open
 8080 free if a dashboard is already running on your computer.
 
 That tunnel opens the dashboard. It does not connect the VM to your
-TinyPilots. The VM still needs Tailscale, or another private network,
-before it can open a device that is not on the VM's own LAN. To add
+TinyPilot devices. The VM still needs Tailscale, or another private
+network, before it can open a device that is not on the VM's own LAN.
+To add
 Tailscale later, SSH to the VM and run the Tailscale commands at the
 end of `deploy/cloud-init.sh` with your auth key.
 
 ### ZeroTier, NetBird, and other networks
 
 ZeroTier, NetBird, and other private networks can replace Tailscale.
-The setup is the same: the TinyPilots, the VM, and your laptop join
-one network, and you add each device by the URL you already use on
-that network. This guide does not cover those installers. The setup
+The setup is the same: the TinyPilot devices, the VM, and your laptop
+join one network, and you add each device by the URL you already use
+on that network. This guide does not cover those installers. The setup
 script installs Tailscale only, and it publishes the page with
 `tailscale serve`. Another network needs its own way to reach the
 dashboard on the VM without opening port 8080 on the public internet.
