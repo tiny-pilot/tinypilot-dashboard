@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a problem in the TinyPilot Dashboard alpha
+about: Report a problem with TinyPilot Dashboard
 title: ''
 labels: bug
 assignees: ''
