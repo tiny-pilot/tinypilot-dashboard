@@ -2,7 +2,7 @@
 
 # TinyPilot Dashboard setup script for DigitalOcean.
 # Paste the contents of this file into the "User Data" field when creating
-# a DigitalOcean Ubuntu 24.04 droplet (Advanced Options → User Data).
+# a DigitalOcean Ubuntu LTS droplet (Advanced Options → User Data).
 #
 # To enable Tailscale (strongly recommended), set TAILSCALE_AUTH_KEY to a
 # reusable auth key. Generate one at:
