@@ -1,182 +1,376 @@
 # TinyPilot Dashboard
 
-A self-hosted dashboard for monitoring and controlling multiple TinyPilot devices from a single screen. Runs locally on your own hardware in a Docker container — no cloud account, no telemetry.
+TinyPilot Dashboard brings your TinyPilot fleet together in one
+self-hosted view. See screen previews, check device status, and open
+the device you need without visiting each TinyPilot separately.
 
-> **Alpha software.** This release is intended for existing TinyPilot customers to evaluate on a trusted network. It does **not** authenticate inbound users. Please read [Deployment & security](#deployment--security) before installing.
->
-> **About this build.** The TinyPilot Dashboard was developed with significant AI-assisted code generation. It has been reviewed and tested for the alpha; the goal of this release is to put it in front of real deployments so we can find and fix anything our review missed. Bug reports are very welcome.
->
-> **Direct support for TinyPilot Dashboard is limited during the alpha.** Please file bugs and feedback as [GitHub issues](https://github.com/tiny-pilot/tinypilot-dashboard/issues). TinyPilot's regular product support is unaffected — use your usual support channel for product or deployment questions.
+Dashboard is free and runs in Docker on infrastructure you control. It
+does not send device data to TinyPilot.
+[TinyPilot Cloud](https://tinypilot.cloud) is a fully-managed service
+and has an available 30-day free trial.
 
-## What you get
+## What it shows
 
-- One web UI that lists your TinyPilot devices, up to eight per page, with a live preview of the connected system on each card (cached in the browser only).
-- One-click device addition (friendly name + TinyPilot URL + Automation API key), plus rename and Replace API key on an existing card.
-- Per-device snapshot of TinyPilot status: connected display resolution, streaming mode (H.264 with bitrate, or MJPEG with framerate and quality), firmware version, network info, and more.
-- Encrypted at-rest storage for Automation API keys.
+- Your devices on one screen, eight per page, with a preview of the
+  connected system. The preview is cached in the browser only.
+- A status snapshot for each device: display resolution, streaming
+  mode, software version, and network information.
+- Encrypted storage for each device's API key.
 
 ## Requirements
 
-- A host that can already reach your TinyPilot devices over LAN, VPN, or a private overlay. The dashboard does **not** create that connectivity for you.
-- [Docker](https://docs.docker.com/get-docker/) and Docker Compose.
-- TinyPilot Pro **3.2.0 or newer** with an Automation API key (System → Automation). A [TinyPilot Automation License](https://tinypilotkvm.com/pages/automation) is required for screenshots.
-- A modern browser (Chrome, Firefox, Safari, or Edge).
+- [Docker](https://docs.docker.com/get-docker/), including Docker
+  Compose. Docker Desktop on macOS and Windows includes both. On
+  Linux, install Docker Engine and the Compose plugin. If a Docker
+  command says permission denied, run it with sudo.
+- [Git](https://git-scm.com/downloads), for the install on your
+  computer.
+- TinyPilot Pro 3.5.0 or newer on each device. Update to 3.5.0 before
+  you add the device. That release includes Automation, so you do not
+  need an Automation License.
+- An API key from each device, under **System → API Keys**.
+- A path from the dashboard to each TinyPilot. The dashboard does not
+  create that path. On a single LAN, you already have it. From a cloud
+  VM, you create it. This guide uses
+  [Tailscale](https://tailscale.com/).
+  [ZeroTier](https://www.zerotier.com/),
+  [NetBird](https://netbird.io/), and other private networks work the
+  same way: join the dashboard and the TinyPilot devices to one
+  network, then use the URL that network gives each device.
 
-## Deploy on DigitalOcean
+## Install on your computer
 
-For always-on access from anywhere on your Tailscale network, run the
-dashboard on a DigitalOcean droplet. All droplet sizes run identical
-software — choose based on your workload:
+Use this when that computer can already reach your TinyPilot devices.
+That is true when they are on the same LAN. It is also true on Linux
+when the computer is on Tailscale with the devices.
 
-| Use case | Size | Cost |
-|---|---|---|
-| Dashboard only, light use | `s-1vcpu-1gb` | $6/mo |
-| Dashboard only, comfortable | `s-1vcpu-2gb` | $12/mo |
-| Dashboard + heavier polling | `s-2vcpu-4gb` | $24/mo |
-| Dashboard + AI agent (Cursor/Claude Code) | `s-4vcpu-8gb` | $48/mo |
+Docker Desktop on macOS and Windows runs the container in a virtual
+machine. That virtual machine is not on your Tailscale network, even
+when the computer itself is. From Docker Desktop, use a LAN address
+the container can reach.
 
-Droplets can be resized in the DigitalOcean control panel at any time
-without data loss.
-
-### Steps
-
-1. Make sure you have an [SSH key added to your DigitalOcean account](https://cloud.digitalocean.com/account/security).
-   DigitalOcean requires one at droplet creation — you won't need to use it
-   day-to-day once Tailscale is running.
-2. [Create a DigitalOcean droplet](https://cloud.digitalocean.com/droplets/new)
-   running **Ubuntu 24.04 LTS**.
-3. In **Additional Options → Startup script**, paste the contents of
-   [`deploy/cloud-init.sh`](deploy/cloud-init.sh) from this repository.
-4. At the top of the pasted script, set your Tailscale auth key
-   (see below). Leave it blank to skip Tailscale.
-5. Click **Create Droplet**. The dashboard installs automatically on
-   first boot. Allow about 10 minutes (faster on larger droplets), then
-   open `https://<machine-name>.<tailnet>.ts.net` in your browser — that
-   is your dashboard URL. (The machine name comes from the droplet name
-   you set in step 2.)
-
-### Tailscale (strongly recommended)
-
-[Generate a reusable auth key](https://login.tailscale.com/admin/settings/keys)
-in your Tailscale admin console, then set it at the top of the
-cloud-init script:
-
-```
-TAILSCALE_AUTH_KEY="tskey-auth-xxxxxxxx"
-```
-
-Once setup completes, the dashboard is available at
-`https://<machine-name>.<tailnet>.ts.net` — accessible only to devices
-on your Tailscale network, with HTTPS provided automatically.
-
-**Without Tailscale:** the dashboard is localhost-only. Access it via
-SSH tunnel (`ssh -L 8080:localhost:8080 root@<droplet-ip>`) and open
-`http://localhost:8080`. For additional server hardening, see
-DigitalOcean's [Initial Server Setup guide](https://www.digitalocean.com/community/tutorials/initial-server-setup-with-ubuntu).
-
-### Updates
-
-The droplet auto-updates the dashboard daily at 3am. No action required.
-
-## Run locally
-
-For running on a machine that is already on the same network as your
-TinyPilot devices:
-
-1. Clone or download this repository.
-2. From the repository directory, start the dashboard:
+1. Install Docker and start it. On macOS and Windows, open Docker
+   Desktop and wait until it says Docker is running.
+1. Download the repository and open a terminal in that folder.
 
    ```bash
-   docker compose up -d
+   git clone https://github.com/tiny-pilot/tinypilot-dashboard.git
+   cd tinypilot-dashboard
    ```
 
-3. Open **[http://localhost:8080](http://localhost:8080)** in your browser.
+1. Start the dashboard. The first start builds the image.
 
-To stop the dashboard:
+   ```bash
+   docker compose up --detach
+   ```
+
+1. Open [http://localhost:8080](http://localhost:8080). Then
+   [add a device](#add-a-device).
+
+The dashboard listens on `127.0.0.1` only. Other computers cannot open
+it. Leave it that way on a laptop.
+
+To stop the dashboard, from the same folder:
 
 ```bash
 docker compose down
 ```
 
-Compose binds to `127.0.0.1:8080` on the host by default, so the UI is
-reachable only from the machine running it. To expose it to other hosts
-on your trusted network, see [Deployment & security](#deployment--security).
+`docker compose down` does not delete the `data/` folder.
 
-## Adding a device
+To update, from the same folder:
 
-1. Click **Add a device**.
-2. Enter a friendly name (e.g. "Rack A KVM"), the TinyPilot URL (e.g. `https://tinypilot-rack-a.local` or `https://192.168.1.50`), and an Automation API key from the device (System → Automation).
-3. Save. The dashboard will pull a live screenshot and TinyPilot status.
+```bash
+git pull --ff-only
+docker compose up --detach --build
+```
 
-## Deployment & security
+## Install on a DigitalOcean VM
 
-The dashboard is designed to live **inside a network perimeter you already trust**. It does not authenticate inbound users — there are no login sessions or cookies — so standard CSRF attacks (which require a session to hijack) do not apply to this release. State-changing API requests require `Content-Type: application/json`, which triggers a browser CORS preflight that blocks cross-origin requests. If HTTP authentication is added in a future release, CSRF token protection will be required alongside it.
+Use this when you want the dashboard running when your laptop is off.
+The VM is not on your LAN. You connect it to your TinyPilot devices.
+The steps below use Tailscale.
 
-### Deploy behind a trusted perimeter — pick one
+Use the current Ubuntu LTS. A 1 GB droplet is the minimum. The first
+boot builds a Docker image.
 
-- **LAN only** — run it on a host inside the same network as your TinyPilot devices, and never port-forward `8080` to the public internet.
-- **Perimeter VPN** — reach the dashboard over your existing site-to-site or client VPN.
-- **Zero-trust overlay** — expose it only via an identity-aware overlay such as [Tailscale](https://tailscale.com/), Twingate, or Cloudflare Tunnel + Access.
+### Create your Tailscale network
 
-If none of those apply to your environment, please **do not run this alpha**.
+Tailscale puts your machines on one private network. Put all three of
+these on the same Tailscale account:
 
-### What this means in practice
+1. Each TinyPilot you want on the dashboard.
+1. The DigitalOcean VM.
+1. The laptop you use to open the dashboard.
 
-- Anyone who can reach `http://<host>:8080` can add, delete, and snapshot devices. Treat reachability to the dashboard as equivalent to administrative access.
-- TinyPilot devices ship with self-signed TLS certificates. The dashboard intentionally skips certificate verification when talking to them so it works out of the box; the perimeter requirement above bounds the resulting risk.
-- Device Automation API keys are encrypted on disk. Host filesystem permissions and full-disk encryption are your last line of defense — protect the host accordingly.
+A TinyPilot on a different Tailscale account is not on this network.
+The dashboard cannot reach it.
 
-## Data and backup
+1. Create a Tailscale account if you do not have one. Tailscale
+   accounts are free for personal use.
+1. Turn on MagicDNS and HTTPS. Follow Tailscale's
+   [Enabling HTTPS](https://tailscale.com/kb/1153/enabling-https).
+   The VM setup script runs `tailscale serve`, which needs both, or
+   the dashboard will not get its `https://…ts.net` address. Machine
+   names are published in a public certificate log. Do not use a
+   machine name you need to keep private.
+1. Create an auth key. Follow Tailscale's
+   [Auth keys](https://tailscale.com/kb/1085/auth-keys).
+   A reusable key is fine. You will paste it into the VM setup script
+   only. The TinyPilot devices and the laptop sign in through
+   Tailscale's normal login, not this key. You revoke the key after
+   the VM joins.
 
-Everything persistent lives in `./data`:
+### Add Tailscale to each TinyPilot
 
-- `dashboard.sqlite` — devices and encrypted credentials.
-- `secret.key` — the encryption key for the SQLite secrets.
+Update the device to TinyPilot Pro 3.5.0 or newer first. It needs a
+working internet connection, and you need a way to open its web
+interface once, which is usually the LAN address.
 
-Live previews are **not** stored on the server. The browser keeps the last image per device in Cache Storage (cache name `tinypilot-dashboard-previews-v1`). Clear it with `window.tinypilotPreviewCache.clearPreviewCache()` (for example on sign-out in a host that wraps this dashboard). Cache Storage requires a [secure context](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts) (HTTPS or `http://localhost` / `http://127.0.0.1`). On plain `http://<lan-host>:8080`, the API is unavailable: live refresh still works, but cached and offline-with-image states do not persist across reloads.
+1. Open the TinyPilot web interface.
+1. Go to **System → Networking → Tailscale**.
+1. Click **Install**.
+1. Click **Connect This Device to Your Tailscale Account**.
+1. Log in on Tailscale's site. When Tailscale asks to add the device,
+   click **Connect**.
 
-Schema migrations use SQLite `DROP COLUMN` (SQLite **3.35** or later). The Docker image is fine; bare-metal hosts on older SQLite need an upgrade before starting 0.4.0 against an existing DB.
+Repeat for every TinyPilot you want on the dashboard. The same steps
+are in
+[How can I install and manage Tailscale on TinyPilot?](https://docs.tinypilotkvm.com/article/48-how-can-i-install-and-manage-tailscale-on-tinypilot).
 
-**To back up: copy the entire `data/` directory.** `secret.key` must be backed up alongside `dashboard.sqlite` — without it the encrypted columns cannot be recovered.
+### Create the VM
+
+The VM installs the dashboard and joins Tailscale from
+[`deploy/cloud-init.sh`](deploy/cloud-init.sh).
+
+1. Open `deploy/cloud-init.sh` and copy the whole file.
+1. At the top of your copy, set the auth key:
+
+   ```bash
+   TAILSCALE_AUTH_KEY="tskey-auth-xxxxxxxx"
+   ```
+
+1. Start a new droplet with the current Ubuntu LTS and the 1 GB size.
+   Follow DigitalOcean's
+   [How to create a Droplet](https://docs.digitalocean.com/products/droplets/how-to/create/).
+   Do not create it yet.
+1. Add an SSH key. The steps below that log in to the droplet use that
+   key. Follow DigitalOcean's
+   [How to add SSH keys](https://docs.digitalocean.com/products/droplets/how-to/add-ssh-keys/).
+1. Paste the script as the droplet's user data. Follow DigitalOcean's
+   [How to provide user data](https://docs.digitalocean.com/products/droplets/how-to/provide-user-data/).
+   You cannot change that script after the droplet is created.
+1. Set the hostname. That name is the first label in the dashboard's
+   address. A hostname of `office-dashboard` is served at
+   `https://office-dashboard.tailNNNN.ts.net`. The `tailNNNN.ts.net`
+   part is your tailnet DNS name from the Tailscale DNS page. Copy the
+   address from the machines list if Tailscale adjusts the name.
+1. Create the droplet. The first boot installs Docker, builds the
+   dashboard, joins Tailscale, and publishes the page with
+   `tailscale serve`. Allow about 10 minutes.
+
+The script does not open port 8080 on the public internet. Open the
+`https://…ts.net` address from the laptop that joined the same
+Tailscale account. Tailscale provides the certificate.
+
+When the VM appears in the
+[machines list](https://login.tailscale.com/admin/machines), the page
+is ready. Revoke the auth key. The VM stays connected. DigitalOcean
+keeps the script you paste, and you cannot edit it after the droplet
+is created. Revoking the key means that stored copy cannot add another
+machine.
+
+Tailscale signs a device out after 180 days unless you turn key expiry
+off. Do that for the VM and each TinyPilot. Tailscale's guide is
+[Key expiry](https://tailscale.com/kb/1028/key-expiry).
+
+You can SSH to the droplet with the key you added to DigitalOcean.
+The setup script also enables Tailscale SSH.
+
+### Add Tailscale to your laptop
+
+1. Install Tailscale from [Tailscale's download page](https://tailscale.com/download).
+1. Log in to the same account as the TinyPilot devices and the VM.
+1. Open the dashboard address from the previous section. Then
+   [add a device](#add-a-device).
+
+If the page does not load, confirm that the laptop, the VM, and the
+TinyPilot all show as connected in the Tailscale machines list.
+
+### If you leave the auth key blank
+
+With `TAILSCALE_AUTH_KEY` empty, the script skips Tailscale. The
+dashboard listens only on the VM's localhost. From your laptop:
+
+```bash
+ssh -L 8081:localhost:8080 root@<droplet-ip>
+```
+
+Leave that terminal open, and open
+[http://localhost:8081](http://localhost:8081). Port 8081 leaves port
+8080 free if a dashboard is already running on your computer.
+
+That tunnel opens the dashboard. It does not connect the VM to your
+TinyPilot devices. The VM still needs Tailscale, or another private
+network, before it can open a device that is not on the VM's own LAN.
+To add
+Tailscale later, SSH to the VM and run the Tailscale commands at the
+end of `deploy/cloud-init.sh` with your auth key.
+
+### ZeroTier, NetBird, and other networks
+
+ZeroTier, NetBird, and other private networks can replace Tailscale.
+The setup is the same: the TinyPilot devices, the VM, and your laptop
+join one network, and you add each device by the URL you already use
+on that network. This guide does not cover those installers. The setup
+script installs Tailscale only, and it publishes the page with
+`tailscale serve`. Another network needs its own way to reach the
+dashboard on the VM without opening port 8080 on the public internet.
+
+### Updates
+
+The VM updates the dashboard every day at 03:00 in the VM's timezone.
+A new Ubuntu droplet uses UTC. The page is unavailable for about 30
+seconds while the new image builds.
+
+To update immediately, SSH to the VM and run:
+
+```bash
+sudo /usr/local/bin/tinypilot-dashboard-update
+```
+
+## Add a device
+
+Open the dashboard. With no devices yet, it shows **Add a TinyPilot
+device**. Otherwise, click **Add a device**.
+
+| Field | What to enter |
+| --- | --- |
+| Friendly name | A name you will recognize, such as `Rack A`. |
+| TinyPilot device URL | The URL you already use to open that TinyPilot. |
+| API key | A key from that device, under **System → API Keys**. |
+
+Use the same URL you type into the browser, including `https://`.
+A LAN address, a Tailscale address, or any other address is fine, as
+long as the computer running the dashboard can open it.
+
+- On your LAN, that is often `https://192.168.1.50`, or another
+  address you already use.
+- On Tailscale, use the device's Tailscale IP from the machines
+  list, such as `https://100.x.y.z`. A `…ts.net` name also works when
+  the dashboard host can resolve it.
+- A name like `https://tinypilot.local` works only when the dashboard
+  host can resolve it. A cloud VM cannot resolve `.local` names from
+  your office. Use the Tailscale address instead.
+
+The dashboard opens that URL itself. An address that works on your
+laptop is not enough when the dashboard is on a different machine.
+
+Click **Add device**. The card loads a screenshot. Click **Show device
+info** for the device's status, **Replace API key**, and **Remove
+device**.
+
+To change the name later, click the name on the card. To replace a
+key, click **Show device info**, then **Replace API key**. Create the
+new key on the device under **System → API Keys**.
+
+## Back up the dashboard
+
+Copy the whole `data/` directory. You need both `dashboard.sqlite` and
+`secret.key`. Without `secret.key`, the saved API keys cannot be read.
+
+- On your computer, `data/` is inside the repository directory, next
+  to `docker-compose.yml`.
+- On the DigitalOcean VM, the directory is
+  `/opt/tinypilot-dashboard/data`. From your laptop:
+
+  ```bash
+  scp -r root@<droplet-ip>:/opt/tinypilot-dashboard/data ./dashboard-backup
+  ```
+
+Live previews are not in that directory. The browser keeps the last
+image for each device.
+
+To restore, stop the dashboard, put `data/` back in the same place,
+and start it again.
+
+## Security
+
+The dashboard does not ask visitors to log in. Anyone who can open the
+page can add devices, remove them, and view their screens. Run it on a
+network you trust.
+
+On your computer, the page is bound to localhost. On the DigitalOcean
+install, port 8080 stays closed on the public internet, and the page
+is published through Tailscale. Do not port-forward port 8080.
+
+TinyPilot devices ship with a self-signed HTTPS certificate. The
+dashboard accepts that certificate so a device works on first add.
+Keep the dashboard and the devices on a network you control.
+
+API keys are encrypted in `data/`. Anyone who copies that directory,
+including `secret.key`, can read the keys.
 
 ## Troubleshooting
 
-- **Old UI after an update.** Hard-refresh the browser (Cmd-Shift-R / Ctrl-Shift-R). If it persists, run `docker compose down && docker compose up -d`.
-- **A device can't be reached.** Confirm the host running the dashboard can resolve and reach the TinyPilot URL directly — for example, `curl -k https://<tinypilot-url>` from the host.
-- **`.local` / mDNS names don't resolve inside Docker.** Use an IP address or a DNS name that resolves from inside the container.
-- **Self-signed certificate warnings in logs.** Expected; the dashboard skips verification when talking to TinyPilot devices (see [Deployment & security](#deployment--security)).
+**A device stays offline.** On the computer or VM that runs the
+dashboard, request the URL you entered:
+
+```bash
+curl --insecure --head 'https://100.x.y.z'
+```
+
+A line that starts with `HTTP` means the host reached the device. A
+timeout, or `Could not resolve host`, means it did not. On Tailscale,
+confirm the TinyPilot and the dashboard host are on the same account.
+
+On Docker Desktop, that command runs on the Mac or Windows computer,
+not in the container. A success there does not mean the dashboard can
+open the address. Use a LAN address the container can reach, or the
+DigitalOcean install.
+
+If the URL works in your laptop's browser but the card stays offline,
+and the dashboard is not on that laptop, the name is resolving only
+on the laptop. Add the device with the Tailscale IP,
+`https://100.x.y.z`.
+
+**A `.local` name fails.** The dashboard host cannot resolve it. A
+cloud VM cannot resolve `.local` names from your office. Use the
+device's IP address, or its Tailscale address.
+
+**A card says HTTP 401 or 403.** The dashboard does not test the key
+when you add a device. Create a new key under **System → API Keys**,
+then click **Show device info**, then **Replace API key**.
+
+**The page looks old after an update.** Hard-refresh the browser
+(Cmd-Shift-R or Ctrl-Shift-R). If it is still old, from the repository
+directory run:
+
+```bash
+git pull --ff-only
+docker compose up --detach --build
+```
+
+On the VM, run `sudo /usr/local/bin/tinypilot-dashboard-update`
+instead. Restarting without `--build` keeps the image that is already
+on disk.
+
+## Help
+
+For dashboard bugs and notes on this install guide, open a
+[GitHub issue](https://github.com/tiny-pilot/tinypilot-dashboard/issues).
+
+Questions about a TinyPilot device go through your usual TinyPilot
+support channel.
+
+## For developers
+
+The TinyPilot APIs this dashboard calls are published online:
+
+- [TinyPilot Web API](https://tinypilotkvm.com/pages/tinypilot-web-api)
+- [TinyPilot REST API](https://tinypilotkvm.com/pages/tinypilot-rest-api)
 
 ## License
 
-MIT licensed — see [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-
----
-
-## Architecture
-
-Source layout and conventions for anyone reading the code or auditing what the dashboard does on the network. Skip this section if you only intend to *run* the dashboard. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how feedback and bug reports are handled during the alpha.
-
-### Repository layout
-
-**Frontend** (`app/static/`, `app/templates/`)
-
-- `templates/index.html` — Jinja shell that loads the `<dashboard-app>` web component and static assets.
-- `static/js/dashboard-app.js` — root custom element with shadow DOM: top bar, theme toggle, Add-a-device modal, paging (four devices per page), and a responsive device grid (1 → 2 → 4 columns).
-- `static/js/components/device-card.js` — one custom element per TinyPilot target. Owns the screenshot controls and the collapsed/expanded TinyPilot snapshot panel.
-- `static/js/lib/` — shared helpers (`strings.js`, `snapshot-view.js`, `preview-cache.js`).
-- `static/js/api.js` — thin `fetch` wrappers attached to `window.dashboardApi`.
-
-**Backend** (`app/`)
-
-- `__init__.py` — Flask app factory.
-- `api.py` — `/api/*` blueprint and route handlers.
-- `db.py` — SQLite connection helper and schema bootstrap.
-- `tinypilot_client.py` — HTTP client for TinyPilot Automation API-key routes.
-- `resolution.py` — normalizers for the various shapes TinyPilot uses to report "connected device resolution".
-- `auth_store.py`, `crypto.py` — Fernet-encrypted at-rest secrets.
-
-### TinyPilot APIs the dashboard uses
-
-- **[TinyPilot REST API](https://tinypilotkvm.com/pages/tinypilot-rest-api)** (`/api/v1/*`, Bearer API key) — screenshots and related Automation routes. Requires Pro **3.2.0+** and a [TinyPilot Automation License](https://tinypilotkvm.com/pages/automation).
-- **Allowlisted device JSON** (`/api/version`, `/api/network/status`, `/api/settings/video`, `/state`) — snapshot fields, same Bearer key.
-
+MIT. See [`LICENSE`](LICENSE) and
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

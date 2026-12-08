@@ -6,8 +6,8 @@ cookie affinity.
 
 TLS note: TinyPilot devices typically present a self-signed certificate, so
 this client sets ``session.verify = False`` and silences the corresponding
-urllib3 warning. The alpha is local-network only; see ``README.md`` for the
-security tradeoff. Do not reuse this client for non-TinyPilot hosts.
+urllib3 warning. See "Security" in the README for that tradeoff. Do not
+reuse this client for non-TinyPilot hosts.
 """
 
 from typing import Any

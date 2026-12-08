@@ -1,5 +1,5 @@
 # Runtime dependencies. Lower bounds reflect the minimum stable releases this
-# alpha is tested against; the upper guard prevents accidental major-version
+# dashboard is tested against; the upper guard prevents accidental major-version
 # upgrades. Bump deliberately when reviewing release notes for security fixes.
 Flask>=3.0,<4.0
 waitress>=3.0,<4.0
