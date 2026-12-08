@@ -13,5 +13,6 @@ This project depends on the following third-party Python packages. Each is distr
 ## Development / test dependencies
 
 - **pytest** — MIT — <https://github.com/pytest-dev/pytest>
+- **ruff** — MIT — <https://github.com/astral-sh/ruff>
 
 The dashboard also ships static brand assets (logo, favicon) authored by TinyPilot, LLC and covered by the project's own [`LICENSE`](LICENSE).
