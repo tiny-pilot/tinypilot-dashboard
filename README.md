@@ -51,7 +51,7 @@ the container can reach.
 
 1. Install Docker and start it. On macOS and Windows, open Docker
    Desktop and wait until it says Docker is running.
-1. Download the repository and open a terminal in that folder.
+1. Open a terminal and run these commands to download the repository.
 
    ```bash
    git clone https://github.com/tiny-pilot/tinypilot-dashboard.git
@@ -88,11 +88,11 @@ docker compose up --detach --build
 ## Install on a DigitalOcean VM
 
 Use this when you want the dashboard running when your laptop is off.
-The VM is not on your LAN. You connect it to your TinyPilot devices.
-The steps below use Tailscale.
-
-Use the current Ubuntu LTS. A 1 GB droplet is the minimum. The first
-boot builds a Docker image.
+A DigitalOcean VM is not on your office LAN, so it cannot open a
+TinyPilot at the address you use there. This install puts the VM, each
+TinyPilot, and your laptop on one private Tailscale network. Tailscale
+calls that network a tailnet. All three have to join the same tailnet,
+which means the same Tailscale account.
 
 ### Create your Tailscale network
 
@@ -108,18 +108,19 @@ The dashboard cannot reach it.
 
 1. Create a Tailscale account if you do not have one. Tailscale
    accounts are free for personal use.
-1. Turn on MagicDNS and HTTPS. Follow Tailscale's
+1. Turn on HTTPS. Follow Tailscale's
    [Enabling HTTPS](https://tailscale.com/kb/1153/enabling-https).
-   The VM setup script runs `tailscale serve`, which needs both, or
-   the dashboard will not get its `https://…ts.net` address. Machine
-   names are published in a public certificate log. Do not use a
-   machine name you need to keep private.
+   The setup script runs `tailscale serve` with nobody present. If
+   HTTPS is off, that command stops and waits for a browser approval,
+   and the dashboard does not get its `https://…ts.net` address.
+   Machine names are published in a public certificate log. Do not use
+   a machine name you need to keep private.
 1. Create an auth key. Follow Tailscale's
    [Auth keys](https://tailscale.com/kb/1085/auth-keys).
-   A reusable key is fine. You will paste it into the VM setup script
-   only. The TinyPilot devices and the laptop sign in through
-   Tailscale's normal login, not this key. You revoke the key after
-   the VM joins.
+   Use a one-off key. Leave Reusable and Ephemeral off. A one-off key
+   can add only this VM, and Tailscale revokes it after the VM uses
+   it. The TinyPilot devices and the laptop sign in through
+   Tailscale's normal login, not this key.
 
 ### Add Tailscale to each TinyPilot
 
@@ -143,31 +144,31 @@ are in
 The VM installs the dashboard and joins Tailscale from
 [`deploy/cloud-init.sh`](deploy/cloud-init.sh).
 
-1. Open `deploy/cloud-init.sh` and copy the whole file.
-1. At the top of your copy, set the auth key:
+1. On the Droplets page, click **Create Droplet**. This opens the
+   form. Follow DigitalOcean's
+   [How to create a Droplet](https://docs.digitalocean.com/products/droplets/how-to/create/).
+1. Select the current Ubuntu LTS and 1 GB of RAM.
+1. Add an SSH key. The later login steps use that key. Follow
+   DigitalOcean's
+   [How to add SSH keys](https://docs.digitalocean.com/products/droplets/how-to/add-ssh-keys/).
+1. Under **Additional options**, paste the script into **Startup
+   scripts**. Open `deploy/cloud-init.sh`, set the auth key at the
+   top, and paste the whole file. You cannot change that script after
+   the droplet is created. Follow DigitalOcean's
+   [How to provide user data](https://docs.digitalocean.com/products/droplets/how-to/provide-user-data/).
 
    ```bash
    TAILSCALE_AUTH_KEY="tskey-auth-xxxxxxxx"
    ```
 
-1. Start a new droplet with the current Ubuntu LTS and the 1 GB size.
-   Follow DigitalOcean's
-   [How to create a Droplet](https://docs.digitalocean.com/products/droplets/how-to/create/).
-   Do not create it yet.
-1. Add an SSH key. The steps below that log in to the droplet use that
-   key. Follow DigitalOcean's
-   [How to add SSH keys](https://docs.digitalocean.com/products/droplets/how-to/add-ssh-keys/).
-1. Paste the script as the droplet's user data. Follow DigitalOcean's
-   [How to provide user data](https://docs.digitalocean.com/products/droplets/how-to/provide-user-data/).
-   You cannot change that script after the droplet is created.
-1. Set the hostname. That name is the first label in the dashboard's
-   address. A hostname of `office-dashboard` is served at
+1. Set the droplet name. That name is the first label of the dashboard
+   address. A name of `office-dashboard` is served at
    `https://office-dashboard.tailNNNN.ts.net`. The `tailNNNN.ts.net`
    part is your tailnet DNS name from the Tailscale DNS page. Copy the
    address from the machines list if Tailscale adjusts the name.
-1. Create the droplet. The first boot installs Docker, builds the
-   dashboard, joins Tailscale, and publishes the page with
-   `tailscale serve`. Allow about 10 minutes.
+1. Click **Create Droplet**. The first boot installs Docker, builds
+   the dashboard image, joins Tailscale, and publishes the page with
+   `tailscale serve`. Allow about 3 minutes.
 
 The script does not open port 8080 on the public internet. Open the
 `https://…ts.net` address from the laptop that joined the same
@@ -175,10 +176,10 @@ Tailscale account. Tailscale provides the certificate.
 
 When the VM appears in the
 [machines list](https://login.tailscale.com/admin/machines), the page
-is ready. Revoke the auth key. The VM stays connected. DigitalOcean
-keeps the script you paste, and you cannot edit it after the droplet
-is created. Revoking the key means that stored copy cannot add another
-machine.
+is ready. Tailscale has revoked the one-off key. The VM stays
+connected. DigitalOcean keeps the script you paste, and you cannot
+edit it after the droplet is created. If the VM never appears, revoke
+the key yourself so that stored copy cannot add a machine.
 
 Tailscale signs a device out after 180 days unless you turn key expiry
 off. Do that for the VM and each TinyPilot. Tailscale's guide is
