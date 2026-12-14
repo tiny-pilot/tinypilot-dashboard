@@ -631,8 +631,9 @@ button:active {
 }
 
 /*
- * Up to eight per page. 1 fills the window, 2 paired, 3–4 two-by-two,
- * 5–6 three across, 7–8 four across. Dense pages fill the viewport.
+ * Up to eight per page. 1 fills the window. 2–4 share two columns, and a
+ * pair is one row. 5–6 are three across, 7–8 four across. Dense pages fill
+ * the viewport from 1100px.
  */
 .device-grid {
   display: grid;
@@ -657,26 +658,6 @@ button:active {
   .device-grid:not(.device-grid--n1):has(> .device-wrapper:nth-child(2):last-child),
   .device-grid:not(.device-grid--n1):has(> .device-wrapper:nth-child(4)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.device-grid:not(.device-grid--n1):not(.device-grid--dense) .card-stage {
-  --screenshot-frame-max-h: clamp(120px, calc(100vh - 280px), 320px);
-  width: min(100%, calc(var(--screenshot-frame-max-h) * 16 / 9));
-  height: auto;
-  max-height: var(--screenshot-frame-max-h);
-  aspect-ratio: 16 / 9;
-  margin-inline: auto;
-}
-
-@media (min-width: 1200px) and (min-height: 700px) {
-  .device-grid:not(.device-grid--n1):not(.device-grid--dense) .card-stage {
-    --screenshot-frame-max-h: clamp(160px, calc(100vh - 260px), 380px);
-    width: min(100%, calc(var(--screenshot-frame-max-h) * 16 / 9));
-    height: auto;
-    max-height: var(--screenshot-frame-max-h);
-    aspect-ratio: 16 / 9;
-    margin-inline: auto;
   }
 }
 
@@ -713,6 +694,10 @@ button:active {
 
   .dashboard:has(.device-grid--quad) .device-grid.device-grid--quad {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard:has(.device-grid--quad) .device-grid.device-grid--quad:has(> .device-wrapper:nth-child(2):last-child) {
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .dashboard:has(.device-grid--dense) .pagination-footer {
@@ -1093,13 +1078,6 @@ a.theme-toggle:visited {
   justify-content: space-between;
   gap: var(--space-2);
   margin: 0;
-}
-
-.device-grid:not(.device-grid--dense) .device-card[data-lan-alerts="open"] .connected-system-body {
-  display: flex;
-  flex-direction: column;
-  max-height: calc(clamp(120px, 100vh - 280px, 380px) + 7rem);
-  min-height: 0;
 }
 
 .device-card[data-lan-alerts="open"] .card-well {
