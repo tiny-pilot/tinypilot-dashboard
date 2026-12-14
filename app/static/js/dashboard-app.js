@@ -735,16 +735,16 @@ class DashboardApp extends HTMLElement {
     const container = this._elements.deviceSections;
     container.innerHTML = '';
     container.className = 'device-grid';
-    // One card fills the window. Two stays paired.
-    // Three and four share the two-by-two grid. Five and six share two rows of three.
-    // Seven and eight use two rows of four.
+    // One card fills the window. Two, three, and four share the two-column
+    // grid. Five and six share two rows of three. Seven and eight use two
+    // rows of four. A pair is one row; the CSS drops the empty second row.
     if (devices.length === 1) {
       container.classList.add('device-grid--dense', 'device-grid--n1');
-    } else if (devices.length === 3 || devices.length === 4) {
+    } else if (devices.length >= 2 && devices.length <= 4) {
       container.classList.add('device-grid--dense', 'device-grid--quad');
     } else if (devices.length === 5 || devices.length === 6) {
       container.classList.add('device-grid--dense', 'device-grid--six');
-    } else if (devices.length > 4) {
+    } else if (devices.length >= 7) {
       container.classList.add('device-grid--dense');
     }
     for (const device of devices) {
