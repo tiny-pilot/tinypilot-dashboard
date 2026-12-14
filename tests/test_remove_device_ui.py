@@ -115,22 +115,27 @@ def test_page_shows_eight_devices_in_a_dense_grid():
     assert 'const DEVICES_PER_PAGE = 8;' in app
     render = app.split('_renderDeviceSections', 1)[1]
     render = render.split('_renderPaginationControls', 1)[0]
-    assert 'devices.length > 4' in render
+    assert 'devices.length >= 2 && devices.length <= 4' in render
     assert 'devices.length === 5 || devices.length === 6' in render
-    assert 'devices.length === 3 || devices.length === 4' in render
+    assert 'devices.length >= 7' in render
+    assert 'devices.length > 4' not in render
+    assert 'devices.length === 3 || devices.length === 4' not in render
     assert "container.classList.add('device-grid--dense', 'device-grid--n1')" in render
     assert "container.classList.add('device-grid--dense', 'device-grid--six')" in render
     assert "container.classList.add('device-grid--dense', 'device-grid--quad')" in render
     assert "container.classList.add('device-grid--dense')" in render
     css = (ROOT / 'app/static/css/dashboard.css').read_text(encoding='utf-8')
     assert '.device-grid.device-grid--dense .card-stage' in css
-    nondense = css.split(
-        '.device-grid:not(.device-grid--n1):not(.device-grid--dense) .card-stage',
+    assert '.device-grid:not(.device-grid--n1):not(.device-grid--dense) .card-stage' not in css
+    assert '--screenshot-frame-max-h' not in css
+    assert '.device-grid:not(.device-grid--dense) .device-card[data-lan-alerts="open"] .connected-system-body' not in css
+    assert 'grid-template-rows: repeat(2, minmax(0, 1fr))' in css
+    pair_row = css.split(
+        '.device-grid.device-grid--quad:has(> .device-wrapper:nth-child(2):last-child)',
         1,
     )[1]
-    nondense = nondense.split('}', 1)[0]
-    assert 'aspect-ratio: 16 / 9' in nondense
-    assert 'height: auto' in nondense
+    pair_row = pair_row.split('}', 1)[0]
+    assert 'grid-template-rows: minmax(0, 1fr)' in pair_row
     assert 'repeat(4, minmax(0, 1fr))' in css
     assert 'repeat(3, minmax(0, 1fr))' in css
     assert 'device-grid--quad' in css
